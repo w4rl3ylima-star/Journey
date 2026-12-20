@@ -39,10 +39,11 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
-        // The word-search game in public/caca-palavras/ is a separate PWA with its own service
-        // worker — keep Journey's worker from precaching it or answering its navigations.
-        globIgnores: ['caca-palavras/**'],
-        navigateFallbackDenylist: [/\/caca-palavras\//],
+        // The word-search game (public/caca-palavras/) and the movie guide (public/cineguia/) are
+        // separate PWAs with their own service workers — keep Journey's worker from precaching
+        // them or answering their navigations.
+        globIgnores: ['caca-palavras/**', 'cineguia/**'],
+        navigateFallbackDenylist: [/\/caca-palavras\//, /\/cineguia\//],
       },
     }),
   ],

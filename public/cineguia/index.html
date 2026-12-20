@@ -1,0 +1,1218 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c0c14" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="CineGuia" />
+    <meta name="description" content="Sugestões de filmes e séries baseadas no seu gosto: 3 dicas por vez, com pôster, resumo e onde assistir." />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <title>CineGuia</title>
+    <style>
+      :root {
+        --bg: #0c0c14;
+        --panel: #161622;
+        --panel-2: #1f1f2e;
+        --line: #2b2b3d;
+        --ink: #f4f4f8;
+        --muted: #9a9ab0;
+        --accent: #ff6b4a;
+        --accent-2: #8b6cff;
+        --good: #3ecf8e;
+        --bad: #ff5c7a;
+        color-scheme: dark;
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+      body { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 84px); }
+      a { color: inherit; }
+      button { font: inherit; color: inherit; cursor: pointer; }
+      input, textarea, select { font: inherit; color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; width: 100%; }
+      textarea { min-height: 96px; resize: vertical; }
+      header.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+      header.top h1 { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: -0.5px; }
+      header.top h1 span { color: var(--accent); }
+      .mode { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 99px; background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); }
+      .mode.live { color: var(--good); border-color: #2a5a45; }
+      h2 { font-size: 18px; margin: 0 0 6px; }
+      h3 { font-size: 15px; margin: 0 0 8px; }
+      p { line-height: 1.45; }
+      .muted { color: var(--muted); }
+      .small { font-size: 13px; }
+      .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+      .row { display: flex; gap: 8px; align-items: center; }
+      .row.wrap { flex-wrap: wrap; }
+      .grow { flex: 1; }
+      .btn { border: 0; border-radius: 12px; padding: 11px 14px; font-weight: 700; background: var(--panel-2); border: 1px solid var(--line); }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: #1a0d08; }
+      .btn.ghost { background: transparent; }
+      .btn.block { width: 100%; }
+      .btn:disabled { opacity: 0.5; }
+      .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+      .chip { border: 1px solid var(--line); background: var(--panel-2); border-radius: 99px; padding: 7px 12px; font-size: 13px; font-weight: 600; }
+      .chip.on { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
+      .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 3px; margin-bottom: 12px; }
+      .seg button { border: 0; background: none; padding: 8px; border-radius: 9px; font-weight: 700; font-size: 14px; color: var(--muted); }
+      .seg button.on { background: var(--panel-2); color: var(--ink); }
+
+      /* Suggestion cards */
+      .card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; margin-bottom: 16px; }
+      .hero { position: relative; aspect-ratio: 16 / 9; background: #222 center / cover no-repeat; }
+      .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,12,20,0) 35%, rgba(22,22,34,0.95) 100%); }
+      .hero .rank { position: absolute; top: 10px; left: 10px; z-index: 2; background: rgba(0,0,0,0.6); border-radius: 99px; padding: 4px 10px; font-weight: 800; font-size: 13px; }
+      .hero .fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px 20px 56px 120px; text-align: center; font-size: 26px; font-weight: 900; letter-spacing: -0.5px; z-index: 1; text-shadow: 0 2px 12px rgba(0,0,0,0.4); }
+      .poster { position: absolute; left: 14px; bottom: -46px; width: 92px; aspect-ratio: 2 / 3; border-radius: 10px; object-fit: cover; z-index: 3; box-shadow: 0 8px 24px rgba(0,0,0,0.6); border: 2px solid var(--panel); background: var(--panel-2); }
+      .card .body { padding: 12px 16px 16px; }
+      .card .titlebox { margin-left: 108px; min-height: 40px; }
+      .card h2 { font-size: 19px; margin: 0; line-height: 1.2; }
+      .meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+      .star { color: #ffc74a; font-weight: 800; }
+      .because { margin: 14px 0 0; font-size: 13px; color: var(--accent-2); font-weight: 700; }
+      .overview { margin: 8px 0 0; font-size: 14.5px; color: #d8d8e4; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+      .overview.open { -webkit-line-clamp: unset; }
+      .providers { margin-top: 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+      .providers img { width: 30px; height: 30px; border-radius: 8px; }
+      .providers .mine { outline: 2px solid var(--good); outline-offset: 1px; }
+      .links { display: flex; gap: 8px; margin-top: 12px; }
+      .links a { flex: 1; text-align: center; text-decoration: none; font-weight: 700; font-size: 13px; padding: 9px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); }
+      .actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+      .actions button { border: 1px solid var(--line); background: var(--panel-2); border-radius: 12px; padding: 8px 2px; font-size: 11.5px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+      .actions button b { font-size: 18px; }
+      .skeleton { height: 360px; border-radius: 20px; margin-bottom: 16px; background: linear-gradient(90deg, var(--panel) 0%, var(--panel-2) 50%, var(--panel) 100%); background-size: 200% 100%; animation: sk 1.2s infinite linear; }
+      @keyframes sk { to { background-position: -200% 0; } }
+
+      /* Taste */
+      .bar { display: grid; grid-template-columns: 110px 1fr 38px; gap: 8px; align-items: center; font-size: 13px; margin: 6px 0; }
+      .bar .track { height: 9px; background: var(--panel-2); border-radius: 99px; overflow: hidden; }
+      .bar .fill { height: 100%; background: linear-gradient(90deg, var(--accent-2), var(--accent)); border-radius: 99px; }
+      .list { display: flex; flex-direction: column; gap: 8px; }
+      .li { display: flex; gap: 10px; align-items: center; background: var(--panel-2); border-radius: 12px; padding: 7px; }
+      .li img, .li .ph { width: 38px; height: 57px; border-radius: 6px; object-fit: cover; flex: none; background: var(--line); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; }
+      .li .info { flex: 1; min-width: 0; }
+      .li .t { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .li .s { font-size: 12px; color: var(--muted); }
+      .li .mini { display: flex; gap: 4px; }
+      .li .mini button { border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: 6px 8px; font-size: 14px; }
+      .li .mini button.on { background: var(--accent-2); border-color: var(--accent-2); }
+      .src { border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-top: 10px; }
+      .src summary { font-weight: 700; cursor: pointer; }
+      .src ol { padding-left: 18px; margin: 8px 0; font-size: 13.5px; color: #d0d0dc; line-height: 1.5; }
+      .status { font-size: 13px; color: var(--accent-2); font-weight: 600; margin-top: 8px; min-height: 18px; }
+
+      nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(12,12,20,0.92); backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px); display: flex; justify-content: center; z-index: 10; }
+      nav.tabs .inner { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 560px; }
+      nav.tabs button { border: 0; background: none; padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; color: var(--muted); }
+      nav.tabs button b { font-size: 20px; filter: grayscale(1); opacity: 0.7; }
+      nav.tabs button.on { color: var(--ink); }
+      nav.tabs button.on b { filter: none; opacity: 1; }
+      .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 84px); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 99px; font-weight: 700; font-size: 14px; z-index: 20; opacity: 0; transition: opacity 0.2s; pointer-events: none; max-width: 90vw; text-align: center; }
+      .toast.show { opacity: 1; }
+      footer { font-size: 11.5px; color: var(--muted); text-align: center; line-height: 1.5; margin-top: 18px; }
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <h1>Cine<span>Guia</span></h1>
+      <span id="mode" class="mode"></span>
+    </header>
+
+    <main>
+      <section id="view-suggest"></section>
+      <section id="view-taste" class="hidden"></section>
+      <section id="view-settings" class="hidden"></section>
+    </main>
+
+    <nav class="tabs">
+      <div class="inner">
+        <button data-tab="suggest" class="on"><b>🎬</b>Sugestões</button>
+        <button data-tab="taste"><b>❤️</b>Meu gosto</button>
+        <button data-tab="settings"><b>⚙️</b>Ajustes</button>
+      </div>
+    </nav>
+    <div id="toast" class="toast"></div>
+
+    <script>
+      'use strict'
+
+      // ======================================================================
+      // Constants
+      // ======================================================================
+
+      const LS_KEY = 'cineguia.state.v1'
+      const API = 'https://api.themoviedb.org/3/'
+      const IMG = 'https://image.tmdb.org/t/p/'
+
+      // Our own genre keys, shared by TMDB movies, TMDB series, IMDb exports and the demo catalog.
+      const GENRES = {
+        acao: 'Ação', aventura: 'Aventura', animacao: 'Animação', comedia: 'Comédia', crime: 'Crime',
+        documentario: 'Documentário', drama: 'Drama', familia: 'Família', fantasia: 'Fantasia',
+        historia: 'História', terror: 'Terror', musica: 'Música', misterio: 'Mistério', romance: 'Romance',
+        scifi: 'Ficção científica', thriller: 'Suspense', guerra: 'Guerra', faroeste: 'Faroeste',
+        reality: 'Reality', infantil: 'Infantil',
+      }
+      const MOVIE_G = {
+        28: ['acao'], 12: ['aventura'], 16: ['animacao'], 35: ['comedia'], 80: ['crime'], 99: ['documentario'],
+        18: ['drama'], 10751: ['familia'], 14: ['fantasia'], 36: ['historia'], 27: ['terror'], 10402: ['musica'],
+        9648: ['misterio'], 10749: ['romance'], 878: ['scifi'], 53: ['thriller'], 10752: ['guerra'], 37: ['faroeste'],
+      }
+      const TV_G = {
+        10759: ['acao', 'aventura'], 16: ['animacao'], 35: ['comedia'], 80: ['crime'], 99: ['documentario'],
+        18: ['drama'], 10751: ['familia'], 10762: ['infantil'], 9648: ['misterio'], 10764: ['reality'],
+        10765: ['scifi', 'fantasia'], 10768: ['guerra'], 37: ['faroeste'],
+      }
+      const IMDB_G = {
+        action: 'acao', adventure: 'aventura', animation: 'animacao', comedy: 'comedia', crime: 'crime',
+        documentary: 'documentario', drama: 'drama', family: 'familia', fantasy: 'fantasia', history: 'historia',
+        horror: 'terror', music: 'musica', musical: 'musica', mystery: 'misterio', romance: 'romance',
+        'sci-fi': 'scifi', thriller: 'thriller', war: 'guerra', western: 'faroeste', 'reality-tv': 'reality',
+      }
+
+      // TMDB watch-provider ids (Brazil). Several ids per service because TMDB renamed/split some of them.
+      const SERVICES = [
+        { key: 'netflix', name: 'Netflix', ids: [8, 1796] },
+        { key: 'prime', name: 'Prime Video', ids: [119, 9] },
+        { key: 'disney', name: 'Disney+', ids: [337] },
+        { key: 'max', name: 'Max', ids: [1899, 384] },
+        { key: 'globoplay', name: 'Globoplay', ids: [307] },
+        { key: 'apple', name: 'Apple TV+', ids: [350] },
+        { key: 'paramount', name: 'Paramount+', ids: [531] },
+        { key: 'crunchyroll', name: 'Crunchyroll', ids: [283] },
+      ]
+
+      // Words people use in posts, bios and hashtags → genres. Social networks don't hand out
+      // what you watch, so pasted text is the honest way to bring that signal in.
+      const SOCIAL_WORDS = [
+        [/terror|horror|medo|assombra|possess|zumbi|zombie|slasher/, ['terror']],
+        [/anime|otaku|mang[aá]|ghibli/, ['animacao']],
+        [/marvel|\bdc\b|super.?her[oó]i|vingadores|avengers|batman|homem.aranha|spider/, ['acao', 'aventura']],
+        [/romance|rom[aâ]ntic|love|casal|crush|apaixon/, ['romance']],
+        [/dorama|k.?drama|kdrama/, ['romance', 'drama']],
+        [/com[eé]dia|rir|risada|engra[cç]ad|stand.?up|humor|kkk/, ['comedia']],
+        [/true.?crime|serial.?killer|crime|m[aá]fia|detetive|investiga/, ['crime', 'misterio']],
+        [/document[aá]ri|\bdoc\b/, ['documentario']],
+        [/sci.?fi|fic[cç][aã]o cient|espa[cç]o|alien|nasa|rob[oô]|futur|cyberpunk|distopi/, ['scifi']],
+        [/fantasia|drag[aã]o|magia|bruxa|elfo|medieval|rpg/, ['fantasia']],
+        [/reality|bbb|big brother|masterchef|a fazenda/, ['reality']],
+        [/guerra|militar|soldado/, ['guerra']],
+        [/hist[oó]ri|[eé]poca|biografia|baseado em fatos/, ['historia']],
+        [/suspense|thriller|plot.?twist|reviravolta|tens[aã]o/, ['thriller']],
+        [/musical|m[uú]sica|show|banda|cantor|k.?pop/, ['musica']],
+        [/fam[ií]lia|kids|crian[cç]a|disney|pixar/, ['familia']],
+        [/mist[eé]rio|enigma|quem matou/, ['misterio']],
+        [/a[cç][aã]o|luta|explos|velozes|adrenalina/, ['acao']],
+        [/drama|chorei|emocionan|chorar/, ['drama']],
+        [/faroeste|western|cowboy/, ['faroeste']],
+      ]
+
+      // Offline demo catalog (used until a TMDB key is set). Summaries are short and our own.
+      const CATALOG = [
+        ['m', 'Um Sonho de Liberdade', 1994, 'drama,crime', 'Condenado injustamente, um banqueiro passa décadas numa prisão dura e encontra na amizade e na esperança uma forma de resistir.'],
+        ['m', 'O Poderoso Chefão', 1972, 'drama,crime', 'O patriarca de uma família mafiosa em Nova York prepara a sucessão, e o filho que queria distância do negócio acaba no centro dele.'],
+        ['m', 'Batman: O Cavaleiro das Trevas', 2008, 'acao,crime,drama', 'Batman enfrenta o Coringa, um criminoso que quer provar que qualquer pessoa pode ser levada ao caos.'],
+        ['m', 'A Origem', 2010, 'scifi,acao,thriller', 'Um ladrão que invade sonhos recebe a missão inversa: plantar uma ideia na mente de alguém, camadas e camadas abaixo da realidade.'],
+        ['m', 'Interestelar', 2014, 'scifi,drama,aventura', 'Com a Terra morrendo, um piloto deixa os filhos para cruzar um buraco de minhoca em busca de um novo lar para a humanidade.'],
+        ['m', 'Pulp Fiction', 1994, 'crime,thriller', 'Histórias de gângsteres, um boxeador e um casal de assaltantes se cruzam em Los Angeles, contadas fora de ordem e com muito diálogo afiado.'],
+        ['m', 'Matrix', 1999, 'scifi,acao', 'Um hacker descobre que o mundo em que vive é uma simulação e se junta à resistência contra as máquinas que a controlam.'],
+        ['m', 'Parasita', 2019, 'thriller,drama,comedia', 'Uma família pobre se infiltra, um a um, na casa de uma família rica — até que um segredo no porão muda tudo.'],
+        ['m', 'A Viagem de Chihiro', 2001, 'animacao,fantasia,familia', 'Presa num mundo de espíritos, uma menina trabalha numa casa de banhos mágica para salvar os pais, transformados em porcos.'],
+        ['m', 'Viva: A Vida é uma Festa', 2017, 'animacao,familia,musica', 'Um garoto apaixonado por música vai parar na Terra dos Mortos durante o Dia de Finados e descobre a história da própria família.'],
+        ['m', 'Divertida Mente', 2015, 'animacao,familia,comedia', 'As emoções de uma menina — Alegria, Tristeza, Raiva, Medo e Nojinho — tentam guiá-la numa mudança de cidade.'],
+        ['m', 'Corra!', 2017, 'terror,thriller,misterio', 'Ao visitar a família da namorada pela primeira vez, um jovem negro percebe que a hospitalidade esconde algo muito sinistro.'],
+        ['m', 'Hereditário', 2018, 'terror,drama,misterio', 'Após a morte da avó, uma família começa a desvendar segredos aterrorizantes sobre a própria linhagem.'],
+        ['m', 'Invocação do Mal', 2013, 'terror,misterio', 'Um casal de investigadores paranormais ajuda uma família aterrorizada por uma presença maligna numa casa de fazenda.'],
+        ['m', 'La La Land', 2016, 'romance,musica,drama', 'Uma aspirante a atriz e um pianista de jazz se apaixonam em Los Angeles, enquanto os sonhos de cada um puxam para lados diferentes.'],
+        ['m', 'Whiplash', 2014, 'drama,musica', 'Um jovem baterista de jazz é levado ao limite por um professor implacável que acredita que grandeza exige sofrimento.'],
+        ['m', 'Mad Max: Estrada da Fúria', 2015, 'acao,aventura,scifi', 'Num deserto pós-apocalíptico, uma guerreira foge de um tirano levando cinco mulheres, numa perseguição quase sem pausa.'],
+        ['m', 'Duna', 2021, 'scifi,aventura,drama', 'O herdeiro de uma família nobre chega a um planeta desértico disputado por sua especiaria preciosa — e por intrigas mortais.'],
+        ['m', 'Tudo em Todo o Lugar ao Mesmo Tempo', 2022, 'scifi,comedia,acao', 'A dona de uma lavanderia descobre que precisa saltar entre universos paralelos para salvar o multiverso — e a relação com a filha.'],
+        ['m', 'Entre Facas e Segredos', 2019, 'misterio,comedia,crime', 'Um detetive excêntrico investiga a morte de um escritor milionário, e todos da família têm motivos.'],
+        ['m', 'Seven: Os Sete Crimes Capitais', 1995, 'crime,thriller,misterio', 'Dois detetives caçam um assassino em série que escolhe as vítimas com base nos sete pecados capitais.'],
+        ['m', 'O Silêncio dos Inocentes', 1991, 'crime,thriller,terror', 'Uma agente do FBI pede ajuda a um psiquiatra canibal preso para capturar outro assassino em série.'],
+        ['m', 'Garota Exemplar', 2014, 'thriller,misterio,drama', 'Quando a esposa desaparece no aniversário de casamento, o marido vira o principal suspeito — e nada é o que parece.'],
+        ['m', 'Cidade de Deus', 2002, 'crime,drama', 'Pelos olhos de um jovem fotógrafo, a ascensão do tráfico numa favela do Rio entre os anos 60 e 80.'],
+        ['m', 'Central do Brasil', 1998, 'drama', 'Uma ex-professora que escreve cartas para analfabetos acaba atravessando o sertão com um menino em busca do pai dele.'],
+        ['m', 'Tropa de Elite', 2007, 'acao,crime,drama', 'Um capitão do BOPE tenta encontrar um substituto enquanto enfrenta o tráfico e a corrupção no Rio de Janeiro.'],
+        ['m', 'O Fabuloso Destino de Amélie Poulain', 2001, 'comedia,romance', 'Uma garçonete tímida de Paris decide mudar discretamente a vida das pessoas ao seu redor — mas foge da própria felicidade.'],
+        ['m', 'Orgulho e Preconceito', 2005, 'romance,drama', 'A espirituosa Elizabeth Bennet e o orgulhoso Sr. Darcy se desentendem, se julgam e se reencontram na Inglaterra do século XIX.'],
+        ['m', 'Titanic', 1997, 'romance,drama', 'Uma jovem da alta sociedade e um artista pobre se apaixonam a bordo do navio que todos achavam impossível de afundar.'],
+        ['m', 'Vingadores: Ultimato', 2019, 'acao,aventura,scifi', 'Depois de perderem metade do universo, os heróis restantes arriscam tudo numa última missão para desfazer o estrago.'],
+        ['m', 'Homem-Aranha no Aranhaverso', 2018, 'animacao,acao,aventura', 'Miles Morales vira o Homem-Aranha e conhece versões do herói vindas de outras dimensões, com uma animação de cair o queixo.'],
+        ['m', 'Gladiador', 2000, 'acao,drama,aventura', 'Traído e reduzido à escravidão, um general romano vira gladiador e luta na arena para vingar a família.'],
+        ['m', 'O Resgate do Soldado Ryan', 1998, 'guerra,drama,historia', 'Após o Dia D, um grupo de soldados atravessa a França para encontrar um único paratrooper e mandá-lo para casa.'],
+        ['m', 'Up: Altas Aventuras', 2009, 'animacao,aventura,familia', 'Um viúvo rabugento amarra milhares de balões na casa e parte para a América do Sul — com um escoteiro como passageiro clandestino.'],
+        ['m', 'Oppenheimer', 2023, 'historia,drama', 'A trajetória do físico que liderou a criação da bomba atômica e conviveu com o peso do que ajudou a construir.'],
+        ['m', 'Ainda Estou Aqui', 2024, 'drama,historia', 'No Rio dos anos 70, uma mãe precisa se reinventar depois que o marido é levado pela ditadura militar.'],
+        ['t', 'Breaking Bad', 2008, 'crime,drama,thriller', 'Um professor de química com câncer começa a produzir metanfetamina para garantir o futuro da família — e gosta do poder.'],
+        ['t', 'Game of Thrones', 2011, 'fantasia,drama,aventura', 'Famílias nobres disputam o Trono de Ferro enquanto uma ameaça antiga desperta além da Muralha.'],
+        ['t', 'Stranger Things', 2016, 'scifi,terror,misterio', 'Nos anos 80, o sumiço de um garoto revela experimentos secretos, uma menina com poderes e um mundo invertido.'],
+        ['t', 'The Office', 2005, 'comedia', 'O dia a dia de um escritório de papel, filmado como documentário, com um chefe que se acha o melhor do mundo.'],
+        ['t', 'Friends', 1994, 'comedia,romance', 'Seis amigos em Nova York dividem apartamentos, cafés, namoros e crises dos vinte e poucos anos.'],
+        ['t', 'Dark', 2017, 'scifi,misterio,thriller', 'O desaparecimento de crianças numa cidade alemã expõe ligações entre quatro famílias através de diferentes épocas.'],
+        ['t', 'La Casa de Papel', 2017, 'crime,acao,thriller', 'Um misterioso Professor reúne criminosos com codinomes de cidades para o maior assalto da história da Espanha.'],
+        ['t', 'Chernobyl', 2019, 'historia,drama', 'A reconstrução do desastre nuclear de 1986 e das pessoas que se sacrificaram para conter suas consequências.'],
+        ['t', 'The Last of Us', 2023, 'drama,scifi,acao', 'Num mundo devastado por um fungo, um contrabandista endurecido precisa escoltar uma adolescente pelos Estados Unidos.'],
+        ['t', 'Succession', 2018, 'drama,comedia', 'Os filhos de um magnata da mídia disputam, sem escrúpulos, quem vai herdar o império da família.'],
+        ['t', 'Black Mirror', 2011, 'scifi,thriller,drama', 'Histórias independentes sobre o lado sombrio da tecnologia e o que ela revela sobre nós.'],
+        ['t', 'O Urso', 2022, 'drama,comedia', 'Um chef premiado volta para Chicago para salvar a lanchonete caótica da família depois de uma tragédia.'],
+        ['t', 'Ruptura', 2022, 'scifi,misterio,thriller', 'Funcionários de uma empresa passam por um procedimento que separa as memórias do trabalho das da vida pessoal.'],
+        ['t', 'Arcane', 2021, 'animacao,acao,fantasia', 'Duas irmãs ficam em lados opostos do conflito entre uma cidade rica e o submundo esquecido abaixo dela.'],
+        ['t', 'Round 6', 2021, 'thriller,drama,acao', 'Centenas de pessoas endividadas aceitam disputar jogos infantis por um prêmio milionário — e perder significa morrer.'],
+        ['t', 'Brooklyn Nine-Nine', 2013, 'comedia,crime', 'Um detetive brilhante e infantil e seus colegas resolvem casos numa delegacia comandada por um capitão sério demais.'],
+        ['t', 'Narcos', 2015, 'crime,drama,historia', 'A ascensão e queda de Pablo Escobar e a caçada dos agentes que tentaram derrubar o cartel de Medellín.'],
+        ['t', 'Peaky Blinders', 2013, 'crime,drama,historia', 'Na Birmingham pós-Primeira Guerra, uma família de gângsteres liderada por Tommy Shelby amplia seu império.'],
+        ['t', 'Wandinha', 2022, 'comedia,misterio,fantasia', 'Wandinha Addams entra num colégio para jovens excluídos e investiga uma série de assassinatos na cidade.'],
+        ['t', 'Attack on Titan', 2013, 'animacao,acao,fantasia', 'A humanidade vive cercada por muralhas para se proteger de titãs devoradores, até que uma delas cai.'],
+        ['t', 'Fleabag', 2016, 'comedia,drama', 'Uma mulher espirituosa e cheia de feridas em Londres conversa com o público enquanto tenta não destruir a própria vida.'],
+        ['t', 'Mindhunter', 2017, 'crime,thriller,drama', 'Dois agentes do FBI entrevistam assassinos em série presos nos anos 70 para entender como eles pensam.'],
+        ['t', 'The Boys', 2019, 'acao,comedia,scifi', 'Um grupo de justiceiros enfrenta super-heróis corruptos que uma megacorporação vende como celebridades.'],
+        ['t', 'Ted Lasso', 2020, 'comedia,drama', 'Um técnico de futebol americano é contratado para treinar um time de futebol inglês — sem entender nada do esporte.'],
+        ['t', 'Bridgerton', 2020, 'romance,drama,historia', 'Na alta sociedade de Londres do século XIX, os irmãos Bridgerton buscam amor sob o olhar de uma colunista anônima.'],
+        ['t', 'The Crown', 2016, 'historia,drama', 'O reinado de Elizabeth II, das primeiras décadas no trono às crises da família real.'],
+        ['t', 'Sherlock', 2010, 'crime,misterio,drama', 'Sherlock Holmes e Dr. Watson resolvem casos impossíveis na Londres de hoje.'],
+        ['t', 'True Detective', 2014, 'crime,misterio,drama', 'Dois detetives da Louisiana revisitam um caso de assassinato ritualístico que os perseguiu por 17 anos.'],
+      ].map(([t, title, year, genres, overview], i) => ({
+        k: `demo:${i}`, id: i, type: t === 'm' ? 'movie' : 'tv', title, year: String(year), genres: genres.split(','), overview,
+      }))
+
+      // ======================================================================
+      // State
+      // ======================================================================
+
+      const DEFAULTS = {
+        apiKey: '', region: 'BR', services: [], kind: 'all',
+        items: {}, // key → {k,type,id,title,year,poster,genres,status,myRating,plays,tmdb,imdbId,src,at}
+        dismissed: {}, // key → {genres, at}
+        picked: [], // genres chosen by hand
+        socialText: '', social: {}, // genre → hits found in pasted social text
+        shown: [], // recently shown suggestion keys (to rotate)
+        cards: [], // the 3 suggestions on screen
+      }
+      let S = load()
+      let pool = null // ranked candidates not shown yet (in memory only)
+      let poolDirty = true
+      let busy = false
+      let tab = 'suggest'
+
+      function load() {
+        try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(LS_KEY)) } } catch { return { ...DEFAULTS } }
+      }
+      function save() { localStorage.setItem(LS_KEY, JSON.stringify(S)) }
+      const live = () => !!S.apiKey.trim()
+
+      // ======================================================================
+      // Helpers
+      // ======================================================================
+
+      const $ = (sel, el = document) => el.querySelector(sel)
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+      const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+      const typeLabel = (t) => (t === 'tv' ? 'Série' : 'Filme')
+      const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
+      const gname = (g) => GENRES[g] || g
+      function mapGenres(type, ids) {
+        const map = type === 'tv' ? TV_G : MOVIE_G
+        return [...new Set((ids || []).flatMap((id) => map[id] || []))]
+      }
+      function genreIdsFor(type, g) {
+        const map = type === 'tv' ? TV_G : MOVIE_G
+        return Object.keys(map).filter((id) => map[id].includes(g))
+      }
+      function toast(msg) {
+        const t = $('#toast'); t.textContent = msg; t.classList.add('show')
+        clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 2200)
+      }
+      async function runPool(list, size, fn) {
+        let i = 0
+        const worker = async () => { while (i < list.length) { const idx = i++; try { await fn(list[idx], idx) } catch (e) { if (e.fatal) throw e } } }
+        await Promise.all(Array.from({ length: Math.min(size, list.length) }, worker))
+      }
+      // Gradient "poster" for titles without official art (demo mode).
+      function artColors(title) {
+        let h = 0; for (const c of title) h = (h * 31 + c.charCodeAt(0)) % 360
+        return `linear-gradient(135deg, hsl(${h} 70% 38%), hsl(${(h + 50) % 360} 70% 22%))`
+      }
+      function selectedProviderIds() { return SERVICES.filter((s) => S.services.includes(s.key)).flatMap((s) => s.ids) }
+
+      // ======================================================================
+      // TMDB client
+      // ======================================================================
+
+      const cache = new Map()
+      async function tmdb(path, params = {}) {
+        const key = S.apiKey.trim()
+        const url = new URL(API + path)
+        Object.entries(params).forEach(([k, v]) => v !== undefined && v !== '' && url.searchParams.set(k, v))
+        // Accept both the short v3 "API key" and the long v4 "read access token".
+        const bearer = key.startsWith('eyJ')
+        if (!bearer) url.searchParams.set('api_key', key)
+        const id = url.toString()
+        if (cache.has(id)) return cache.get(id)
+        const p = fetch(id, { headers: bearer ? { Authorization: `Bearer ${key}`, accept: 'application/json' } : { accept: 'application/json' } })
+          .then(async (r) => {
+            if (r.status === 401) { const e = new Error('Chave TMDB inválida. Confira em Ajustes.'); e.fatal = true; throw e }
+            if (!r.ok) throw new Error(`TMDB respondeu ${r.status}`)
+            return r.json()
+          })
+        cache.set(id, p)
+        p.catch(() => cache.delete(id))
+        return p
+      }
+
+      // ======================================================================
+      // Taste profile
+      // ======================================================================
+
+      function itemWeight(it) {
+        if (typeof it.myRating === 'number' && it.myRating > 0) {
+          const w = (it.myRating - 5.5) / 1.5 // rating 1–10 → about -3…+3
+          return it.status === 'liked' ? Math.max(w, 2) : w
+        }
+        switch (it.status) {
+          case 'liked': return 3
+          case 'want': return 1.2
+          case 'disliked': return -2.5
+          default: return 1 + Math.min(2, Math.log2(it.plays || 1) / 2) // seen; binge-watched counts more
+        }
+      }
+
+      function genreProfile() {
+        const p = {}
+        const add = (g, v) => { p[g] = (p[g] || 0) + v }
+        for (const it of Object.values(S.items)) {
+          const g = it.genres || []
+          if (!g.length) continue
+          const share = itemWeight(it) / Math.sqrt(g.length)
+          g.forEach((x) => add(x, share))
+        }
+        for (const [g, n] of Object.entries(S.social || {})) add(g, Math.min(n, 4) * 1.2)
+        for (const g of S.picked || []) add(g, 3)
+        for (const d of Object.values(S.dismissed)) (d.genres || []).forEach((x) => add(x, -0.4))
+        return p
+      }
+
+      function affinity(genres, prof, max) {
+        if (!genres || !genres.length) return 0
+        return genres.reduce((s, g) => s + (prof[g] || 0), 0) / genres.length / max
+      }
+
+      const hasSignal = () => Object.keys(S.items).length > 0 || S.picked.length > 0 || Object.keys(S.social).length > 0
+
+      // ======================================================================
+      // Recommendation: demo (offline catalog)
+      // ======================================================================
+
+      function buildPoolDemo() {
+        const prof = genreProfile()
+        const max = Math.max(1, ...Object.values(prof))
+        const recent = new Set(S.shown.slice(-12))
+        const positives = Object.values(S.items).filter((it) => itemWeight(it) > 0 && it.genres?.length)
+        const known = (c) => S.items[c.k] || S.dismissed[c.k] || Object.values(S.items).some((it) => norm(it.title) === norm(c.title))
+        return CATALOG.filter((c) => !known(c) && (S.kind === 'all' || S.kind === c.type))
+          .map((c) => {
+            let best = 0, because = null
+            for (const it of positives) {
+              const inter = c.genres.filter((g) => it.genres.includes(g)).length
+              const jac = inter / new Set([...c.genres, ...it.genres]).size
+              const s = jac * itemWeight(it)
+              if (s > best) { best = s; because = it.title }
+            }
+            const score = affinity(c.genres, prof, max) * 2 + best * 0.6 + Math.random() * 0.5 - (recent.has(c.k) ? 1.5 : 0)
+            return { ...c, score, because: best > 0.6 ? because : null, demo: true }
+          })
+          .sort((a, b) => b.score - a.score)
+      }
+
+      // ======================================================================
+      // Recommendation: TMDB (live)
+      // ======================================================================
+
+      async function buildPoolTMDB() {
+        const prof = genreProfile()
+        const max = Math.max(1, ...Object.values(prof))
+        const recent = new Set(S.shown.slice(-40))
+        const cands = new Map()
+        const types = S.kind === 'all' ? ['movie', 'tv'] : [S.kind]
+
+        const add = (r, fallbackType, score, because) => {
+          const type = r.media_type || fallbackType
+          if (!types.includes(type)) return
+          const k = `${type}:${r.id}`
+          if (S.items[k] || S.dismissed[k]) return
+          if ((r.vote_count || 0) < 60 || !r.poster_path) return
+          let c = cands.get(k)
+          if (!c) {
+            c = { k, type, id: r.id, title: r.title || r.name, year: (r.release_date || r.first_air_date || '').slice(0, 4), genres: mapGenres(type, r.genre_ids), vote: r.vote_average, poster: r.poster_path, backdrop: r.backdrop_path, overview: r.overview, score: 0, because: null, bw: 0 }
+            cands.set(k, c)
+          }
+          c.score += score
+          if (because && score > c.bw) { c.because = because; c.bw = score }
+        }
+
+        // 1) "More like this" from the titles you liked or watched most.
+        const seeds = Object.values(S.items)
+          .filter((it) => it.tmdb && itemWeight(it) > 0)
+          .sort((a, b) => itemWeight(b) - itemWeight(a) || (b.at || 0) - (a.at || 0))
+          .slice(0, 16)
+        const chosen = shuffle(seeds).slice(0, 7)
+        await runPool(chosen, 4, async (s) => {
+          const d = await tmdb(`${s.type}/${s.id}/recommendations`, { language: 'pt-BR' })
+          d.results.slice(0, 20).forEach((r, i) => add(r, s.type, itemWeight(s) * (1 - i / 30), s.title))
+        })
+
+        // 2) Discover by your top genres (and, if chosen, only on your streaming services).
+        const top = Object.entries(prof).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([g]) => g)
+        const provIds = selectedProviderIds()
+        const jobs = []
+        for (const type of types) {
+          for (const g of top) { const ids = genreIdsFor(type, g); if (ids.length) jobs.push({ type, ids }) }
+        }
+        if (!jobs.length || provIds.length) types.forEach((type) => jobs.push({ type, ids: [] }))
+        await runPool(jobs, 4, async (j) => {
+          const params = { language: 'pt-BR', sort_by: 'popularity.desc', 'vote_count.gte': j.type === 'movie' ? 300 : 150, page: 1 + Math.floor(Math.random() * 3) }
+          if (j.ids.length) params.with_genres = j.ids.join('|')
+          if (provIds.length) Object.assign(params, { with_watch_providers: provIds.join('|'), watch_region: S.region, with_watch_monetization_types: 'flatrate' })
+          const d = await tmdb(`discover/${j.type}`, params)
+          d.results.forEach((r, i) => add(r, j.type, 1.2 * (1 - i / 40), null))
+        })
+
+        for (const c of cands.values()) {
+          c.final = c.score + 2.5 * affinity(c.genres, prof, max) + (c.vote || 0) / 10 + Math.random() * 0.4 - (recent.has(c.k) ? 2.5 : 0)
+        }
+        return [...cands.values()].sort((a, b) => b.final - a.final)
+      }
+
+      // Full details: pt-BR summary, IMDb id, trailer and where to watch.
+      async function enrich(c) {
+        const d = await tmdb(`${c.type}/${c.id}`, { language: 'pt-BR', append_to_response: 'external_ids,videos,watch/providers', include_video_language: 'pt,en,null' })
+        let overview = d.overview
+        if (!overview) overview = (await tmdb(`${c.type}/${c.id}`, { language: 'en-US' }).catch(() => ({}))).overview || ''
+        const imdbId = d.imdb_id || d.external_ids?.imdb_id
+        const wp = d['watch/providers']?.results?.[S.region] || {}
+        const provIds = selectedProviderIds()
+        const flat = (wp.flatrate || []).sort((a, b) => provIds.includes(b.provider_id) - provIds.includes(a.provider_id))
+        const other = flat.length ? [] : [...(wp.rent || []), ...(wp.buy || [])].filter((p, i, a) => a.findIndex((x) => x.provider_id === p.provider_id) === i)
+        const vids = d.videos?.results || []
+        const yt = vids.filter((v) => v.site === 'YouTube')
+        const trailer = yt.find((v) => v.type === 'Trailer' && v.iso_639_1 === 'pt') || yt.find((v) => v.type === 'Trailer') || yt[0]
+        let extra = ''
+        if (c.type === 'movie' && d.runtime) extra = `${Math.floor(d.runtime / 60)}h ${String(d.runtime % 60).padStart(2, '0')}min`
+        if (c.type === 'tv' && d.number_of_seasons) extra = `${d.number_of_seasons} temporada${d.number_of_seasons > 1 ? 's' : ''}`
+        return {
+          ...c,
+          title: d.title || d.name || c.title,
+          overview,
+          genres: c.genres.length ? c.genres : mapGenres(c.type, (d.genres || []).map((g) => g.id)),
+          poster: d.poster_path || c.poster,
+          backdrop: d.backdrop_path || c.backdrop,
+          vote: d.vote_average ?? c.vote,
+          extra,
+          imdbId,
+          trailer: trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : null,
+          providers: flat.slice(0, 6).map((p) => ({ id: p.provider_id, name: p.provider_name, logo: p.logo_path })),
+          rentals: other.slice(0, 4).map((p) => ({ id: p.provider_id, name: p.provider_name, logo: p.logo_path })),
+          watchLink: wp.link || null,
+          available: !provIds.length || flat.some((p) => provIds.includes(p.provider_id)),
+        }
+      }
+
+      // ======================================================================
+      // Picking the 3 suggestions
+      // ======================================================================
+
+      async function ensurePool() {
+        if (pool && !poolDirty && pool.length >= 3) return
+        pool = live() ? await buildPoolTMDB() : buildPoolDemo()
+        poolDirty = false
+      }
+
+      // Takes the next n good candidates out of the pool: available on your services (if set)
+      // and not three of the same genre in a row.
+      async function takeCards(n, keep = []) {
+        const out = []
+        const deferred = []
+        const firstGenres = () => [...keep, ...out].map((c) => c.genres[0])
+        let tries = 0
+        while (out.length < n && pool.length && tries < 24) {
+          const batch = pool.splice(0, Math.min(4, Math.max(n - out.length, 2)))
+          tries += batch.length
+          const full = live() ? await Promise.all(batch.map((c) => enrich(c).catch((e) => { if (e.fatal) throw e; return null }))) : batch
+          for (const c of full) {
+            if (!c) continue
+            const sameGenre = firstGenres().filter((g) => g && g === c.genres[0]).length >= 2
+            if (out.length < n && c.available !== false && !sameGenre) out.push(c)
+            else deferred.push(c)
+          }
+        }
+        // Not enough perfect matches: fill with the best of the rest (they keep their "not on your
+        // services" note), and put the unused ones back at the front of the pool.
+        while (out.length < n && deferred.length) out.push(deferred.shift())
+        pool.unshift(...deferred.filter((c) => !out.includes(c)))
+        return out
+      }
+
+      async function refreshSuggestions() {
+        if (busy) return
+        busy = true
+        poolDirty = true
+        renderSuggest(true)
+        try {
+          await ensurePool()
+          const cards = await takeCards(3)
+          S.cards = cards
+          S.shown = [...S.shown, ...cards.map((c) => c.k)].slice(-80)
+          save()
+          if (!cards.length) toast('Nada novo por aqui — tente mudar o filtro ou adicionar mais títulos.')
+        } catch (e) {
+          toast(e.message || 'Não deu para buscar sugestões agora.')
+        } finally {
+          busy = false
+          renderSuggest()
+        }
+      }
+
+      async function replaceCard(k) {
+        const idx = S.cards.findIndex((c) => c.k === k)
+        if (idx < 0) return
+        const keep = S.cards.filter((c) => c.k !== k)
+        try {
+          await ensurePool()
+          const [next] = await takeCards(1, keep)
+          if (next) {
+            S.cards.splice(idx, 1, next)
+            S.shown = [...S.shown, next.k].slice(-80)
+          } else S.cards.splice(idx, 1)
+        } catch (e) {
+          S.cards.splice(idx, 1)
+          toast(e.message)
+        }
+        save()
+        renderSuggest()
+      }
+
+      // ======================================================================
+      // Library changes
+      // ======================================================================
+
+      const STATUS = {
+        liked: { icon: '👍', label: 'Curti' },
+        seen: { icon: '✓', label: 'Já vi' },
+        want: { icon: '🔖', label: 'Quero ver' },
+        disliked: { icon: '👎', label: 'Não curti' },
+      }
+
+      function upsertItem(src, status, extra = {}) {
+        const k = src.k
+        const prev = S.items[k] || {}
+        S.items[k] = {
+          k, type: src.type, id: src.id, title: src.title, year: src.year, poster: src.poster || prev.poster || null,
+          genres: src.genres?.length ? src.genres : prev.genres || [], tmdb: !src.demo && !String(k).startsWith('raw:') && !String(k).startsWith('demo:'),
+          imdbId: src.imdbId || prev.imdbId, plays: prev.plays || 1, src: prev.src || 'manual', at: Date.now(),
+          ...prev.myRating !== undefined ? { myRating: prev.myRating } : {},
+          ...extra,
+          status,
+        }
+        delete S.dismissed[k]
+        poolDirty = true
+        save()
+      }
+
+      function cardAction(k, act) {
+        const c = S.cards.find((x) => x.k === k)
+        if (!c) return
+        if (act === 'dismiss') {
+          S.dismissed[k] = { genres: c.genres, at: Date.now(), title: c.title }
+          poolDirty = true
+          save()
+          toast('Entendido, menos disso 👌')
+        } else {
+          upsertItem(c, act)
+          toast(act === 'want' ? 'Salvo em "Quero ver" 🔖' : act === 'liked' ? 'Anotado: você curtiu 👍' : 'Marcado como visto ✓')
+        }
+        replaceCard(k)
+      }
+
+      // ======================================================================
+      // Imports (Netflix, IMDb, Letterboxd)
+      // ======================================================================
+
+      function parseCSV(text) {
+        text = text.replace(/^\uFEFF/, '')
+        const firstLine = text.slice(0, text.indexOf('\n') >>> 0)
+        const delim = firstLine.includes(';') && !firstLine.includes(',') ? ';' : ','
+        const rows = []
+        let row = [], f = '', q = false
+        for (let i = 0; i < text.length; i++) {
+          const c = text[i]
+          if (q) {
+            if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++ } else q = false } else f += c
+          } else if (c === '"') q = true
+          else if (c === delim) { row.push(f); f = '' }
+          else if (c === '\n' || c === '\r') {
+            if (c === '\r' && text[i + 1] === '\n') i++
+            row.push(f); rows.push(row); row = []; f = ''
+          } else f += c
+        }
+        if (f || row.length) { row.push(f); rows.push(row) }
+        const head = (rows.shift() || []).map((h) => h.trim())
+        return { head, rows: rows.filter((r) => r.some((x) => x.trim())).map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] ?? '').trim()]))) }
+      }
+
+      // "Stranger Things: Temporada 4: Capítulo 1: ..." → "Stranger Things" (series)
+      function netflixName(t) {
+        const parts = t.split(': ')
+        if (parts.length > 1) {
+          const idx = parts.findIndex((p, i) => i > 0 && /^(temporada|season|parte|part|volume|vol\.|livro|book|cap[ií]tulo|chapter|epis[oó]dio|episode|minuss[eé]rie|miniss[eé]rie|limited series|s[eé]rie limitada|coletânea|collection|t\d|s\d)/i.test(p))
+          if (idx > 0) return { name: parts.slice(0, idx).join(': '), tv: true }
+          if (parts.length >= 3) return { name: parts[0], tv: true }
+        }
+        return { name: t, tv: false }
+      }
+
+      function rawKey(title, year) { return `raw:${norm(title)}:${year || ''}` }
+
+      function importRows(kind, rows, fileName) {
+        const list = []
+        if (kind === 'netflix') {
+          const map = new Map()
+          for (const r of rows) {
+            const t = r.Title || r['Título'] || r.Titulo || ''
+            if (!t) continue
+            const { name, tv } = netflixName(t)
+            const key = norm(name)
+            const e = map.get(key) || { title: name, plays: 0, tv: false }
+            e.plays++; e.tv = e.tv || tv
+            map.set(key, e)
+          }
+          for (const e of [...map.values()].sort((a, b) => b.plays - a.plays).slice(0, 150)) {
+            list.push({ title: e.title, year: '', type: e.tv ? 'tv' : 'movie', guessType: true, status: 'seen', plays: e.plays, src: 'netflix', genres: [] })
+          }
+        } else if (kind === 'imdb') {
+          const watchlist = /watchlist/i.test(fileName) || !rows.some((r) => r['Your Rating'])
+          for (const r of rows) {
+            const tt = r['Title Type'] || ''
+            if (/episode/i.test(tt)) continue
+            const rating = parseFloat(r['Your Rating'])
+            const genres = (r.Genres || '').split(',').map((g) => IMDB_G[g.trim().toLowerCase()]).filter(Boolean)
+            list.push({
+              title: r.Title || r['Original Title'], year: r.Year || '', type: /tv|series|mini/i.test(tt) ? 'tv' : 'movie', imdbId: r.Const,
+              status: watchlist ? 'want' : rating >= 8 ? 'liked' : rating && rating <= 4 ? 'disliked' : 'seen',
+              myRating: rating || undefined, src: 'imdb', genres: [...new Set(genres)],
+            })
+          }
+        } else if (kind === 'letterboxd') {
+          const watchlist = /watchlist/i.test(fileName)
+          for (const r of rows) {
+            const rating = parseFloat(r.Rating) * 2
+            list.push({
+              title: r.Name, year: r.Year || '', type: 'movie', status: watchlist ? 'want' : rating >= 8 ? 'liked' : rating && rating <= 4 ? 'disliked' : 'seen',
+              myRating: rating || undefined, src: 'letterboxd', genres: [],
+            })
+          }
+        }
+        // Demo mode: recognise what we can from the built-in catalog.
+        let added = 0
+        for (const e of list) {
+          if (!e.title) continue
+          const hit = CATALOG.find((c) => norm(c.title) === norm(e.title))
+          if (hit && !e.genres.length) e.genres = hit.genres
+          const k = rawKey(e.title, e.year)
+          if (Object.values(S.items).some((it) => (e.imdbId && it.imdbId === e.imdbId) || norm(it.title) === norm(e.title))) continue
+          S.items[k] = { k, type: e.type, id: null, title: e.title, year: e.year, poster: null, genres: e.genres, status: e.status, myRating: e.myRating, plays: e.plays || 1, tmdb: false, imdbId: e.imdbId, guessType: e.guessType, src: e.src, at: Date.now() }
+          added++
+        }
+        poolDirty = true
+        save()
+        return added
+      }
+
+      // Match imported/demo titles to TMDB so they get posters, genres and can seed recommendations.
+      async function resolveUnlinked(onProgress) {
+        const todo = Object.values(S.items).filter((it) => !it.tmdb).slice(0, 200)
+        let done = 0, ok = 0
+        await runPool(todo, 4, async (it) => {
+          let r = null, type = it.type
+          try {
+            if (it.imdbId) {
+              const f = await tmdb(`find/${it.imdbId}`, { external_source: 'imdb_id', language: 'pt-BR' })
+              if (f.movie_results?.[0]) { r = f.movie_results[0]; type = 'movie' } else if (f.tv_results?.[0]) { r = f.tv_results[0]; type = 'tv' }
+            }
+            if (!r && it.src === 'letterboxd') {
+              const s = await tmdb('search/movie', { query: it.title, year: it.year, language: 'pt-BR' })
+              r = s.results?.[0]; type = 'movie'
+            }
+            if (!r) {
+              const s = await tmdb('search/multi', { query: it.title, language: 'pt-BR' })
+              const res = (s.results || []).filter((x) => x.media_type === 'movie' || x.media_type === 'tv')
+              const byYear = it.year && res.find((x) => (x.release_date || x.first_air_date || '').startsWith(it.year))
+              const byType = it.guessType || !it.year ? res.slice(0, 3).find((x) => x.media_type === it.type) : null
+              r = byYear || byType || res[0]
+              if (r) type = r.media_type
+            }
+          } finally {
+            done++
+            onProgress?.(done, todo.length)
+          }
+          if (!r) return
+          const k = `${type}:${r.id}`
+          delete S.items[it.k]
+          const prev = S.items[k]
+          S.items[k] = {
+            ...it, ...prev, k, type, id: r.id, tmdb: true,
+            title: r.title || r.name || it.title, year: (r.release_date || r.first_air_date || it.year || '').slice(0, 4),
+            poster: r.poster_path, genres: it.genres?.length ? it.genres : mapGenres(type, r.genre_ids),
+            plays: (prev?.plays || 0) + (it.plays || 1), status: prev?.status === 'liked' ? 'liked' : it.status,
+          }
+          ok++
+        })
+        poolDirty = true
+        save()
+        return { ok, total: todo.length }
+      }
+
+      // Survives re-renders of the "Meu gosto" tab.
+      let importMsg = ''
+      async function handleFile(file) {
+        const status = { set textContent(v) { importMsg = v; const el = $('#import-status'); if (el) el.textContent = v }, get textContent() { return importMsg } }
+        const text = await file.text()
+        const { head, rows } = parseCSV(text)
+        const kind = head.includes('Const') ? 'imdb' : head.includes('Letterboxd URI') ? 'letterboxd' : head.some((h) => /^(title|t[ií]tulo)$/i.test(h)) ? 'netflix' : null
+        if (!kind) { status.textContent = 'Não reconheci esse arquivo. Use o CSV exportado da Netflix, IMDb ou Letterboxd.'; return }
+        const label = { netflix: 'Netflix', imdb: 'IMDb', letterboxd: 'Letterboxd' }[kind]
+        const added = importRows(kind, rows, file.name)
+        status.textContent = `${label}: ${added} título${added === 1 ? '' : 's'} novo${added === 1 ? '' : 's'} importado${added === 1 ? '' : 's'}.`
+        if (live() && added) {
+          status.textContent += ' Reconhecendo no TMDB…'
+          try {
+            const { ok, total } = await resolveUnlinked((d, t) => { status.textContent = `${label}: reconhecendo títulos no TMDB… ${d}/${t}` })
+            status.textContent = `${label}: ${added} importados, ${ok} de ${total} reconhecidos com pôster e gênero. ✅`
+          } catch (e) { status.textContent = e.message }
+        } else if (!live() && added) {
+          const known = Object.values(S.items).filter((it) => it.src === kind && it.genres.length).length
+          status.textContent += ` ${known} com gênero conhecido. Conecte o TMDB em Ajustes para reconhecer todos.`
+        }
+        renderTaste(false)
+      }
+
+      function analyzeSocial(text) {
+        const t = norm(text) + ' ' + text.toLowerCase()
+        const hits = {}
+        for (const [re, gs] of SOCIAL_WORDS) {
+          const n = (t.match(new RegExp(re.source, 'g')) || []).length
+          if (n) gs.forEach((g) => (hits[g] = (hits[g] || 0) + n))
+        }
+        S.socialText = text
+        S.social = hits
+        poolDirty = true
+        save()
+        return hits
+      }
+
+      // ======================================================================
+      // Rendering: suggestions
+      // ======================================================================
+
+      function renderCard(c, i) {
+        const hero = c.backdrop
+          ? `style="background-image:url('${IMG}w780${esc(c.backdrop)}')"`
+          : `style="background:${artColors(c.title)}"`
+        const poster = c.poster
+          ? `<img class="poster" src="${IMG}w342${esc(c.poster)}" alt="Pôster de ${esc(c.title)}" loading="lazy" />`
+          : `<div class="poster" style="background:${artColors(c.title + 'x')};display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900">${esc(c.title[0])}</div>`
+        const mine = new Set(selectedProviderIds())
+        let providers = ''
+        if (c.providers?.length) {
+          providers = `<div class="providers">Assinatura: ${c.providers.map((p) => `<img src="${IMG}w92${esc(p.logo)}" alt="${esc(p.name)}" title="${esc(p.name)}" class="${mine.has(p.id) ? 'mine' : ''}" />`).join('')}${c.available ? '' : ' <span>(fora das suas plataformas)</span>'}</div>`
+        } else if (c.rentals?.length) {
+          providers = `<div class="providers">Aluguel/compra: ${c.rentals.map((p) => `<img src="${IMG}w92${esc(p.logo)}" alt="${esc(p.name)}" title="${esc(p.name)}" />`).join('')}</div>`
+        } else if (!c.demo) {
+          providers = `<div class="providers">Sem streaming conhecido em ${esc(S.region)} no momento.</div>`
+        }
+        const imdb = c.imdbId ? `https://www.imdb.com/title/${encodeURIComponent(c.imdbId)}/` : `https://www.imdb.com/find/?q=${encodeURIComponent(c.title + ' ' + (c.year || ''))}`
+        const trailer = c.trailer || `https://www.youtube.com/results?search_query=${encodeURIComponent(c.title + ' ' + (c.year || '') + ' trailer')}`
+        const meta = [c.vote ? `<span class="star">★ ${Number(c.vote).toFixed(1)}</span>` : '', typeLabel(c.type), c.year, c.extra].filter(Boolean).join(' · ')
+        return `
+          <article class="card" data-k="${esc(c.k)}">
+            <div class="hero" ${hero}>
+              <span class="rank">#${i + 1}</span>
+              ${c.backdrop ? '' : `<div class="fallback">${esc(c.title)}</div>`}
+              ${poster}
+            </div>
+            <div class="body">
+              <div class="titlebox">
+                <h2>${esc(c.title)}</h2>
+                <div class="meta">${meta}</div>
+              </div>
+              <div class="meta" style="margin-top:12px">${c.genres.slice(0, 3).map(gname).join(' · ')}</div>
+              ${c.because ? `<p class="because">✨ Porque você curtiu ${esc(c.because)}</p>` : ''}
+              <p class="overview" data-expand>${esc(c.overview || 'Sem resumo disponível.')}</p>
+              ${providers}
+              <div class="links">
+                <a href="${imdb}" target="_blank" rel="noopener">IMDb ↗</a>
+                <a href="${trailer}" target="_blank" rel="noopener">▶ Trailer</a>
+                ${c.watchLink ? `<a href="${esc(c.watchLink)}" target="_blank" rel="noopener">Onde ver ↗</a>` : ''}
+              </div>
+              <div class="actions">
+                <button data-act="want"><b>🔖</b>Quero ver</button>
+                <button data-act="liked"><b>👍</b>Já vi, curti</button>
+                <button data-act="seen"><b>✓</b>Já vi</button>
+                <button data-act="dismiss"><b>👎</b>Não é pra mim</button>
+              </div>
+            </div>
+          </article>`
+      }
+
+      function renderSuggest(loading = false) {
+        const el = $('#view-suggest')
+        const kinds = [['all', 'Tudo'], ['movie', 'Filmes'], ['tv', 'Séries']]
+        let html = `<div class="seg">${kinds.map(([k, l]) => `<button data-kind="${k}" class="${S.kind === k ? 'on' : ''}">${l}</button>`).join('')}</div>`
+
+        if (!hasSignal()) {
+          html += `
+            <div class="panel">
+              <h2>Bem-vindo! 🍿</h2>
+              <p class="muted small" style="margin-top:0">Toque nos gêneros que você curte para as primeiras sugestões. Depois, em <b>Meu gosto</b>, importe seu histórico da Netflix, IMDb ou Letterboxd para o app aprender de verdade.</p>
+              <div class="chips">${Object.entries(GENRES).filter(([g]) => g !== 'infantil').map(([g, l]) => `<button class="chip ${S.picked.includes(g) ? 'on' : ''}" data-pick="${g}">${l}</button>`).join('')}</div>
+            </div>`
+        }
+
+        if (loading) {
+          html += '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>'
+        } else if (S.cards.length) {
+          html += `<p class="muted small" style="margin:0 0 10px">Suas 3 sugestões de agora${live() ? '' : ' (modo demonstração)'}:</p>`
+          html += S.cards.map(renderCard).join('')
+        } else {
+          html += `<div class="panel"><p class="muted" style="margin:0">Nenhuma sugestão ainda. ${hasSignal() ? 'Toque em gerar.' : 'Escolha alguns gêneros acima.'}</p></div>`
+        }
+        html += `<button class="btn primary block" id="refresh" ${loading ? 'disabled' : ''}>🎲 ${S.cards.length ? 'Gerar novas sugestões' : 'Gerar sugestões'}</button>`
+        if (!live()) {
+          html += `<p class="muted small" style="text-align:center">Modo demonstração: catálogo pequeno e sem imagens oficiais. <a href="#" data-goto="settings">Conecte o TMDB</a> para pôsteres oficiais, o catálogo completo e onde assistir.</p>`
+        }
+        html += footer()
+        el.innerHTML = html
+      }
+
+      function footer() {
+        return `<footer>Dados de filmes, séries e imagens: TMDB. Onde assistir: JustWatch (via TMDB).<br/>Este app usa a API do TMDB mas não é endossado nem certificado pelo TMDB. Links do IMDb levam ao site oficial.</footer>`
+      }
+
+      // ======================================================================
+      // Rendering: taste
+      // ======================================================================
+
+      function renderTaste(resetSearch = true) {
+        const el = $('#view-taste')
+        const prof = genreProfile()
+        const top = Object.entries(prof).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 8)
+        const total = top.reduce((s, [, v]) => s + v, 0) || 1
+        const items = Object.values(S.items).sort((a, b) => (b.at || 0) - (a.at || 0))
+        const counts = Object.fromEntries(Object.keys(STATUS).map((s) => [s, items.filter((i) => i.status === s).length]))
+        const prevSearch = resetSearch ? '' : $('#search')?.value || ''
+
+        el.innerHTML = `
+          <div class="panel">
+            <h2>Seu perfil</h2>
+            ${top.length ? top.map(([g, v]) => `<div class="bar"><span>${gname(g)}</span><div class="track"><div class="fill" style="width:${Math.round((v / top[0][1]) * 100)}%"></div></div><span class="muted">${Math.round((v / total) * 100)}%</span></div>`).join('') : '<p class="muted small">Ainda sem dados. Importe seu histórico ou marque títulos abaixo.</p>'}
+            <p class="muted small" style="margin-bottom:0">${items.length} títulos · 👍 ${counts.liked} · ✓ ${counts.seen} · 🔖 ${counts.want} · 👎 ${counts.disliked}</p>
+          </div>
+
+          <div class="panel">
+            <h2>Conectar seu histórico</h2>
+            <p class="muted small" style="margin-top:0">Os serviços de streaming não deixam outros apps lerem o que você assiste automaticamente — mas Netflix, IMDb e Letterboxd deixam você baixar seu histórico. Baixe o arquivo e envie aqui (fica só no seu aparelho).</p>
+            <label class="btn primary block" style="display:block;text-align:center">📂 Enviar arquivo CSV<input type="file" id="file" accept=".csv,text/csv" hidden /></label>
+            <div class="status" id="import-status">${esc(importMsg)}</div>
+            <details class="src"><summary>🟥 Netflix — atividade de visualização</summary><ol>
+              <li>No navegador, entre em <b>netflix.com</b> → <b>Conta</b>.</li>
+              <li>Abra <b>Perfis</b> → escolha seu perfil → <b>Atividade de visualização</b>.</li>
+              <li>No fim da página, toque em <b>Baixar tudo</b>. Envie o arquivo <i>NetflixViewingHistory.csv</i> aqui.</li></ol>
+              <p class="muted small">Séries que você maratonou pesam mais no seu perfil.</p></details>
+            <details class="src"><summary>🟨 IMDb — suas notas ou sua watchlist</summary><ol>
+              <li>Em <b>imdb.com</b>, abra <b>Suas avaliações</b> (ou sua <b>Watchlist</b>).</li>
+              <li>No menu ⋯ da lista, escolha <b>Exportar</b>. O arquivo chega em <b>Suas exportações</b>.</li>
+              <li>Envie o CSV aqui. Suas notas viram peso: 8+ conta como "curti", 4 ou menos como "não curti".</li></ol></details>
+            <details class="src"><summary>🟩 Letterboxd</summary><ol>
+              <li>Em <b>letterboxd.com</b> → <b>Settings</b> → <b>Data</b> → <b>Export your data</b>.</li>
+              <li>Descompacte e envie <i>ratings.csv</i>, <i>watched.csv</i> ou <i>watchlist.csv</i>.</li></ol></details>
+            <details class="src"><summary>📺 Prime Video, Disney+, Max, Globoplay…</summary>
+              <p class="small muted">Esses serviços não oferecem exportação do histórico. Use a busca abaixo para marcar o que você viu — 10 ou 15 títulos já deixam as sugestões bem certeiras. Em Ajustes, marque quais plataformas você assina para receber só o que dá para ver nelas.</p></details>
+          </div>
+
+          <div class="panel">
+            <h2>Suas redes sociais</h2>
+            <p class="muted small" style="margin-top:0">Instagram, TikTok e X não liberam seus interesses para outros apps. Cole aqui sua bio, legendas, hashtags ou posts sobre filmes/séries e o app procura pistas do seu gosto.</p>
+            <textarea id="social" placeholder="Ex: maratonando dorama de novo 😭 #terror #anime amo plot twist">${esc(S.socialText)}</textarea>
+            <div class="row" style="margin-top:8px"><button class="btn" id="analyze">🔎 Analisar texto</button><span class="small muted grow" id="social-out">${socialSummary()}</span></div>
+          </div>
+
+          <div class="panel">
+            <h2>Gêneros que você curte</h2>
+            <div class="chips">${Object.entries(GENRES).map(([g, l]) => `<button class="chip ${S.picked.includes(g) ? 'on' : ''}" data-pick="${g}">${l}</button>`).join('')}</div>
+          </div>
+
+          <div class="panel">
+            <h2>Buscar e marcar títulos</h2>
+            <input id="search" type="search" placeholder="${live() ? 'Busque qualquer filme ou série' : 'Busque no catálogo de demonstração'}" value="${esc(prevSearch)}" autocomplete="off" />
+            <div class="list" id="results" style="margin-top:10px"></div>
+          </div>
+
+          <div class="panel">
+            <div class="row"><h2 class="grow">Seus títulos</h2>${items.some((i) => !i.tmdb) && live() ? '<button class="btn small" id="resolve">🔗 Reconhecer</button>' : ''}</div>
+            <div class="list">${items.slice(0, 60).map((it) => libraryRow(it)).join('') || '<p class="muted small">Nenhum título ainda.</p>'}</div>
+            ${items.length > 60 ? `<p class="muted small">+ ${items.length - 60} outros</p>` : ''}
+          </div>
+          ${footer()}`
+        if (prevSearch) doSearch(prevSearch)
+      }
+
+      function socialSummary() {
+        const top = Object.entries(S.social || {}).sort((a, b) => b[1] - a[1]).slice(0, 5)
+        return top.length ? 'Pistas: ' + top.map(([g]) => gname(g)).join(', ') : ''
+      }
+
+      function libraryRow(it, isResult = false) {
+        const img = it.poster ? `<img src="${IMG}w92${esc(it.poster)}" alt="" loading="lazy" />` : `<div class="ph" style="background:${artColors(it.title)}">${esc((it.title || '?')[0])}</div>`
+        const saved = S.items[it.k]
+        const st = saved?.status
+        const sub = [typeLabel(it.type), it.year, it.myRating ? `sua nota ${it.myRating}` : '', saved && !saved.tmdb && live() ? 'não reconhecido' : '', !isResult && saved?.plays > 1 ? `${saved.plays}× assistido` : ''].filter(Boolean).join(' · ')
+        return `<div class="li" data-k="${esc(it.k)}">
+          ${img}
+          <div class="info"><div class="t">${esc(it.title)}</div><div class="s">${esc(sub)}</div></div>
+          <div class="mini">
+            ${['liked', 'seen', 'disliked'].map((s) => `<button data-set="${s}" class="${st === s ? 'on' : ''}" title="${STATUS[s].label}">${STATUS[s].icon}</button>`).join('')}
+            ${!isResult ? '<button data-del title="Remover">✕</button>' : ''}
+          </div></div>`
+      }
+
+      let searchResults = new Map()
+      let searchTimer = null
+      async function doSearch(q) {
+        const box = $('#results')
+        if (!box) return
+        q = q.trim()
+        if (q.length < 2) { box.innerHTML = ''; return }
+        let res = []
+        if (live()) {
+          try {
+            const d = await tmdb('search/multi', { query: q, language: 'pt-BR' })
+            res = d.results.filter((r) => r.media_type === 'movie' || r.media_type === 'tv').slice(0, 8).map((r) => ({
+              k: `${r.media_type}:${r.id}`, type: r.media_type, id: r.id, title: r.title || r.name,
+              year: (r.release_date || r.first_air_date || '').slice(0, 4), poster: r.poster_path, genres: mapGenres(r.media_type, r.genre_ids),
+            }))
+          } catch (e) { box.innerHTML = `<p class="muted small">${esc(e.message)}</p>`; return }
+        } else {
+          const nq = norm(q)
+          res = CATALOG.filter((c) => norm(c.title).includes(nq)).slice(0, 8).map((c) => ({ ...c, demo: true }))
+        }
+        if ($('#search')?.value.trim() !== q) return // a newer search is on its way
+        searchResults = new Map(res.map((r) => [r.k, r]))
+        box.innerHTML = res.length ? res.map((r) => libraryRow(r, true)).join('') : '<p class="muted small">Nada encontrado.</p>'
+      }
+
+      // ======================================================================
+      // Rendering: settings
+      // ======================================================================
+
+      function renderSettings() {
+        const el = $('#view-settings')
+        el.innerHTML = `
+          <div class="panel">
+            <h2>Conectar ao TMDB</h2>
+            <p class="muted small" style="margin-top:0">O TMDB é a base aberta de filmes e séries que fornece os <b>pôsteres e imagens oficiais</b>, resumos em português, o código de cada título no IMDb e onde assistir no Brasil. A chave é gratuita:</p>
+            <ol class="small" style="padding-left:18px;line-height:1.5;color:#d0d0dc">
+              <li>Crie uma conta em <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener">themoviedb.org</a>.</li>
+              <li>Vá em <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">Configurações → API</a> e peça uma chave (uso pessoal).</li>
+              <li>Cole aqui a <b>Chave da API</b> ou o <b>Token de leitura</b>.</li></ol>
+            <input id="apikey" type="password" placeholder="Chave da API do TMDB" value="${esc(S.apiKey)}" autocomplete="off" />
+            <div class="row" style="margin-top:8px">
+              <button class="btn primary grow" id="savekey">Salvar e testar</button>
+              ${S.apiKey ? '<button class="btn" id="clearkey">Remover</button>' : ''}
+            </div>
+            <div class="status" id="key-status"></div>
+          </div>
+
+          <div class="panel">
+            <h2>Minhas plataformas</h2>
+            <p class="muted small" style="margin-top:0">Marque o que você assina: as sugestões priorizam o que está disponível nelas.</p>
+            <div class="chips">${SERVICES.map((s) => `<button class="chip ${S.services.includes(s.key) ? 'on' : ''}" data-service="${s.key}">${s.name}</button>`).join('')}</div>
+            <p class="muted small">País do catálogo:</p>
+            <select id="region">${[['BR', 'Brasil'], ['PT', 'Portugal'], ['US', 'Estados Unidos']].map(([c, n]) => `<option value="${c}" ${S.region === c ? 'selected' : ''}>${n}</option>`).join('')}</select>
+          </div>
+
+          <div class="panel">
+            <h2>Seus dados</h2>
+            <p class="muted small" style="margin-top:0">Tudo (histórico, notas, chave) fica salvo só neste aparelho. Nada é enviado a servidores além das buscas ao TMDB.</p>
+            <div class="row wrap">
+              <button class="btn" id="export">⬇️ Backup</button>
+              <label class="btn">⬆️ Restaurar<input type="file" id="restore" accept=".json,application/json" hidden /></label>
+              <button class="btn" id="reset" style="color:var(--bad)">Apagar tudo</button>
+            </div>
+          </div>
+          ${footer()}`
+      }
+
+      function renderMode() {
+        const m = $('#mode')
+        m.textContent = live() ? '● TMDB conectado' : 'Demonstração'
+        m.classList.toggle('live', live())
+      }
+
+      function showTab(t) {
+        tab = t
+        document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t))
+        ;['suggest', 'taste', 'settings'].forEach((v) => $(`#view-${v}`).classList.toggle('hidden', v !== t))
+        if (t === 'suggest') renderSuggest()
+        if (t === 'taste') renderTaste()
+        if (t === 'settings') renderSettings()
+        window.scrollTo(0, 0)
+      }
+
+      // ======================================================================
+      // Events
+      // ======================================================================
+
+      document.querySelector('nav.tabs').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-tab]')
+        if (b) showTab(b.dataset.tab)
+      })
+
+      document.addEventListener('click', async (e) => {
+        const t = e.target
+
+        const goto = t.closest('[data-goto]')
+        if (goto) { e.preventDefault(); showTab(goto.dataset.goto); return }
+
+        const pick = t.closest('[data-pick]')
+        if (pick) {
+          const g = pick.dataset.pick
+          S.picked = S.picked.includes(g) ? S.picked.filter((x) => x !== g) : [...S.picked, g]
+          poolDirty = true
+          save()
+          pick.classList.toggle('on')
+          return
+        }
+
+        // Suggestions
+        const kind = t.closest('[data-kind]')
+        if (kind) { S.kind = kind.dataset.kind; save(); refreshSuggestions(); return }
+        if (t.closest('#refresh')) { refreshSuggestions(); return }
+        const ov = t.closest('[data-expand]')
+        if (ov) { ov.classList.toggle('open'); return }
+        const act = t.closest('[data-act]')
+        if (act) {
+          const card = act.closest('.card')
+          card.style.opacity = '0.4'
+          card.querySelectorAll('button').forEach((b) => (b.disabled = true))
+          cardAction(card.dataset.k, act.dataset.act)
+          return
+        }
+
+        // Taste: library / search rows
+        const set = t.closest('[data-set]')
+        if (set) {
+          const row = set.closest('.li')
+          const k = row.dataset.k
+          const src = S.items[k] || searchResults.get(k)
+          if (!src) return
+          const status = set.dataset.set
+          const inResults = !!row.closest('#results')
+          if (S.items[k]?.status === status) { delete S.items[k]; poolDirty = true; save() } else upsertItem(src, status, { myRating: undefined })
+          if (!inResults) renderTaste(false)
+          else { row.outerHTML = libraryRow(S.items[k] || src, true); toast(S.items[k] ? `${STATUS[status].icon} ${src.title}` : 'Removido') }
+          return
+        }
+        const del = t.closest('[data-del]')
+        if (del) { delete S.items[del.closest('.li').dataset.k]; poolDirty = true; save(); renderTaste(false); return }
+        if (t.closest('#analyze')) {
+          const hits = analyzeSocial($('#social').value)
+          $('#social-out').textContent = socialSummary() || 'Nenhuma pista encontrada — tente incluir gêneros, títulos ou hashtags.'
+          if (Object.keys(hits).length) toast('Pistas adicionadas ao seu perfil ✨')
+          return
+        }
+        if (t.closest('#resolve')) {
+          const btn = t.closest('#resolve'); btn.disabled = true
+          try {
+            const { ok, total } = await resolveUnlinked((d, n) => (btn.textContent = `${d}/${n}`))
+            toast(`${ok} de ${total} reconhecidos`)
+          } catch (err) { toast(err.message) }
+          renderTaste(false)
+          return
+        }
+
+        // Settings
+        const svc = t.closest('[data-service]')
+        if (svc) {
+          const k = svc.dataset.service
+          S.services = S.services.includes(k) ? S.services.filter((x) => x !== k) : [...S.services, k]
+          poolDirty = true; save(); svc.classList.toggle('on')
+          return
+        }
+        if (t.closest('#savekey')) {
+          const st = $('#key-status')
+          S.apiKey = $('#apikey').value.trim()
+          cache.clear()
+          if (!S.apiKey) { save(); renderMode(); return }
+          st.textContent = 'Testando…'
+          try {
+            await tmdb('configuration')
+            save(); renderMode()
+            poolDirty = true; S.cards = []
+            st.textContent = 'Conectado! ✅ Reconhecendo seus títulos…'
+            const { ok, total } = await resolveUnlinked((d, n) => (st.textContent = `Conectado! ✅ Reconhecendo seus títulos… ${d}/${n}`))
+            st.textContent = total ? `Conectado! ✅ ${ok} de ${total} títulos reconhecidos.` : 'Conectado! ✅'
+            save()
+          } catch (err) {
+            S.apiKey = ''; save(); renderMode()
+            st.textContent = err.message.includes('inválida') ? err.message : 'Não consegui falar com o TMDB. Verifique a chave e a internet.'
+          }
+          return
+        }
+        if (t.closest('#clearkey')) { S.apiKey = ''; S.cards = []; poolDirty = true; cache.clear(); save(); renderMode(); renderSettings(); return }
+        if (t.closest('#export')) {
+          const { apiKey: _omit, ...data } = S
+          const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' })
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cineguia-backup.json'; a.click()
+          return
+        }
+        if (t.closest('#reset')) {
+          if (confirm('Apagar histórico, notas, preferências e a chave do TMDB deste aparelho?')) {
+            S = { ...DEFAULTS }; pool = null; poolDirty = true; save(); renderMode(); showTab('suggest')
+          }
+        }
+      })
+
+      document.addEventListener('input', (e) => {
+        if (e.target.id === 'search') { clearTimeout(searchTimer); searchTimer = setTimeout(() => doSearch(e.target.value), 300) }
+      })
+
+      document.addEventListener('change', async (e) => {
+        if (e.target.id === 'file' && e.target.files[0]) { await handleFile(e.target.files[0]); e.target.value = '' }
+        if (e.target.id === 'region') { S.region = e.target.value; poolDirty = true; S.cards = []; save() }
+        if (e.target.id === 'restore' && e.target.files[0]) {
+          try {
+            const data = JSON.parse(await e.target.files[0].text())
+            S = { ...DEFAULTS, ...data, apiKey: S.apiKey }
+            poolDirty = true; save(); toast('Backup restaurado ✅'); showTab('taste')
+          } catch { toast('Arquivo de backup inválido') }
+        }
+      })
+
+      // ======================================================================
+      // Start
+      // ======================================================================
+
+      renderMode()
+      showTab('suggest')
+      if (!S.cards.length && hasSignal()) refreshSuggestions()
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}))
+      }
+    </script>
+  </body>
+</html>
