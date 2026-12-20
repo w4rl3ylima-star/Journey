@@ -76,6 +76,29 @@ build). Ele é publicado junto com o Journey e fica em
 - Para mudar as palavras, edite a lista `LEVELS` em `index.html`. Se mudar
   algum arquivo do jogo, aumente o `VERSION` em `sw.js`.
 
+## App: CineGuia (sugestões de filmes e séries)
+
+Outro app separado, em `public/cineguia/` (HTML + JS puro, sem build), publicado
+em `https://w4rl3ylima-star.github.io/Journey/cineguia/`.
+
+- Mostra **3 sugestões por vez**, cada uma com pôster e imagem oficiais, nota,
+  resumo em português, link para a página do título no **IMDb**, trailer e
+  **onde assistir** no Brasil (marcando as plataformas que você assina).
+- Aprende seu gosto com:
+  - **Histórico de streaming**: envie o CSV de *Atividade de visualização* da
+    Netflix (séries maratonadas pesam mais), suas notas ou watchlist exportadas
+    do **IMDb**, ou o export do **Letterboxd**. Prime Video, Disney+, Max e
+    Globoplay não oferecem exportação, então esses títulos são marcados pela busca.
+  - **Redes sociais**: as redes não liberam esses dados para outros apps, então
+    você cola bio, legendas ou hashtags e o app procura pistas de gênero.
+  - Botões em cada sugestão (*Quero ver*, *Já vi, curti*, *Já vi*, *Não é pra
+    mim*) e gêneros escolhidos à mão.
+- Dados, imagens e "onde assistir" vêm da API do **TMDB** (gratuita): cole sua
+  chave em *Ajustes*. Sem chave, o app roda em **modo demonstração** com um
+  catálogo pequeno embutido e sem imagens oficiais.
+- Tudo fica salvo só no aparelho (`localStorage`). Se mudar algum arquivo do
+  app, aumente o `VERSION` em `sw.js`.
+
 ## Stack
 
 React + TypeScript + Vite, Tailwind CSS v4, Recharts, `vite-plugin-pwa`.
